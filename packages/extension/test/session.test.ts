@@ -1,6 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { buildRows, type FetchLike } from '../src/popupModel.js';
-import { classifySessionFailure, confirmWithSession, sessionHost } from '../src/session.js';
+import { classifySessionFailure, confirmWithSession, sessionHost, tenantName, tenantOrigins } from '../src/session.js';
+
+describe('tenantName', () => {
+  it('reduces a host or URL to the bare tenant name', () => {
+    for (const input of ['848', ' 848 ', '848.sharepoint.com', '848-my.sharepoint.com', 'https://848.sharepoint.com/sites/A', 'HTTPS://848-MY.SharePoint.com/']) {
+      expect(tenantName(input)).toBe('848');
+    }
+  });
+
+  it('rejects input with nothing usable', () => {
+    expect(tenantName('')).toBeUndefined();
+    expect(tenantName('contoso.example.com')).toBeUndefined();
+    expect(tenantOrigins('')).toBeUndefined();
+  });
+
+  it('gives the same hosts for a full host as for the bare name', () => {
+    expect(tenantOrigins('848.sharepoint.com')).toEqual(['https://848.sharepoint.com/*', 'https://848-my.sharepoint.com/*']);
+  });
+});
 
 const GUID = '3F2A9C1E-7B4D-4E0A-9C6B-1D2E3F4A5B6C';
 const DOC = `https://contoso.sharepoint.com/sites/SiteA/_layouts/15/Doc.aspx?sourcedoc=%7B${GUID}%7D&file=Plan.pptx&action=edit`;

@@ -188,13 +188,23 @@ export async function confirmWithSession(rows: PopupRow[], deps: SessionDeps): P
  * optional host permission for one tenant only (invariant 17).
  */
 export function tenantOrigins(tenant: string): string[] | undefined {
+  const name = tenantName(tenant);
+  if (name === undefined) {
+    return undefined;
+  }
+  return [`https://${name}.sharepoint.com/*`, `https://${name}-my.sharepoint.com/*`];
+}
+
+/**
+ * The bare tenant name from what the user typed: `contoso`,
+ * `contoso.sharepoint.com`, `contoso-my.sharepoint.com` or a full URL all
+ * give `contoso`. Undefined when nothing usable is left.
+ */
+export function tenantName(tenant: string): string | undefined {
   const name = tenant
     .trim()
     .toLowerCase()
     .replace(/^https?:\/\//, '')
     .replace(/(-my)?\.sharepoint\.com.*$/, '');
-  if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) {
-    return undefined;
-  }
-  return [`https://${name}.sharepoint.com/*`, `https://${name}-my.sharepoint.com/*`];
+  return /^[a-z0-9][a-z0-9-]*$/.test(name) ? name : undefined;
 }

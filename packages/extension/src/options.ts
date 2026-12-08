@@ -9,7 +9,7 @@
 import { PARSER_VERSION } from '@breadcrumb/parser';
 import { HISTORY_CAP, clearHistory, readHistory } from './history.js';
 import { DEFAULT_NOTE_PATH, getObsidianSettings, setNotePath, setVaultName } from './settings.js';
-import { tenantOrigins } from './session.js';
+import { tenantName, tenantOrigins } from './session.js';
 import { forgetVaultHandle, loadVaultHandle, requestVaultPermission, saveVaultHandle, splitNotePath, vaultPermission, type DirectoryHandleLike } from './vault.js';
 
 // Which version is installed, for anyone reporting what they saw (BC-064).
@@ -131,8 +131,8 @@ const TENANT_KEY = 'spTenant';
 
 /** Shows the two sites to open, so the browser has a session on each (user testing, 2026-09-23). */
 function showSiteLinks(tenant: string): void {
-  const name = tenant.trim().toLowerCase();
-  if (name === '') {
+  const name = tenantName(tenant);
+  if (name === undefined) {
     openSites.hidden = true;
     return;
   }
